@@ -1,0 +1,1189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeLens — AI Developer Workspace</title>
+
+<style>
+:root {
+    --bg: #09090f;
+    --panel: #101018;
+    --surface: #171720;
+    --border: #292936;
+    --text: #ededf5;
+    --muted: #85859b;
+    --accent: #8b5cf6;
+    --green: #34d399;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+}
+
+button, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    transition: 0.18s ease;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* HEADER */
+
+header {
+    height: 70px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+    background: #0e0e15;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.logo {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #a78bfa, #6d28d9);
+    box-shadow: 0 4px 25px #7c3aed33;
+    font: bold 18px monospace;
+    color: white;
+}
+
+.brand-name {
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -.8px;
+}
+
+.brand-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.engine {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: #c7c7d5;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px #34d39966;
+}
+
+/* WORKSPACE */
+
+main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 26px 16px;
+    gap: 18px;
+}
+
+.intro h1 {
+    font-size: 25px;
+    letter-spacing: -.8px;
+    margin: 0 0 6px;
+}
+
+.intro p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+}
+
+.modes {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.mode {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    text-align: left;
+    color: var(--text);
+}
+
+.mode:hover {
+    background: #1c1929;
+    border-color: #625080;
+}
+
+.mode.active {
+    background: #8b5cf615;
+    border-color: var(--accent);
+}
+
+.mode-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: #8b5cf619;
+    color: #b69aff;
+}
+
+.mode-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.mode strong {
+    display: block;
+    font-size: 13px;
+}
+
+.mode small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    min-height: 0;
+    gap: 16px;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--panel);
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 55px;
+    flex-shrink: 0;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+    font-size: 13px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.panel-title span {
+    color: #a78bfa;
+    font-size: 17px;
+}
+
+.tools {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.tool {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.tool:hover {
+    color: white;
+    background: var(--surface);
+}
+
+/* CODE EDITOR */
+
+.editor {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: #0c0c13;
+}
+
+.line-numbers {
+    flex-shrink: 0;
+    width: 46px;
+    padding: 18px 10px;
+    overflow: hidden;
+    white-space: pre;
+    text-align: right;
+    color: #4d4d63;
+    font: 13px/23px Consolas, monospace;
+    user-select: none;
+    border-right: 1px solid #ffffff06;
+}
+
+textarea {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 100%;
+    padding: 18px 14px;
+    resize: none;
+    outline: none;
+    border: 0;
+    background: transparent;
+    color: #c4b5fd;
+    font: 13px/23px Consolas, "Courier New", monospace;
+    white-space: pre;
+    overflow: auto;
+    tab-size: 4;
+}
+
+textarea::placeholder {
+    color: #53536a;
+}
+
+.panel-footer {
+    min-height: 60px;
+    padding: 10px 15px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.stats {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.run {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 19px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #9364f7, #7c3aed);
+    color: white;
+    font-size: 13px;
+    font-weight: 650;
+    box-shadow: 0 3px 15px #7c3aed25;
+}
+
+.run:hover:not(:disabled) {
+    filter: brightness(1.15);
+}
+
+kbd {
+    font-size: 10px;
+    opacity: .65;
+    font-family: inherit;
+    border: 1px solid #ffffff35;
+    border-radius: 4px;
+    padding: 3px 5px;
+}
+
+/* AI RESPONSE */
+
+.output {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 24px;
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+}
+
+.empty {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 65px;
+    height: 65px;
+    border: 1px solid #8b5cf640;
+    border-radius: 19px;
+    display: grid;
+    place-items: center;
+    background: #8b5cf610;
+    color: #a78bfa;
+    font-size: 31px;
+    margin-bottom: 12px;
+}
+
+.empty h3 {
+    font-size: 17px;
+    margin: 10px 0 4px;
+}
+
+.empty p {
+    max-width: 260px;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 5px 0;
+}
+
+.output h1,
+.output h2,
+.output h3,
+.output h4 {
+    line-height: 1.5;
+    margin: 22px 0 10px;
+    color: #f5f3ff;
+}
+
+.output h1 { font-size: 23px; }
+.output h2 { font-size: 19px; }
+.output h3 { font-size: 16px; }
+.output h4 { font-size: 14px; }
+
+.output p {
+    margin: 10px 0;
+}
+
+.output strong {
+    color: #e9d5ff;
+}
+
+.output ul,
+.output ol {
+    padding-left: 23px;
+}
+
+.output code {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: #8b5cf619;
+    color: #c4b5fd;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+.code-block {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    margin: 16px 0;
+    background: #09090f;
+}
+
+.code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #191922;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.code-block pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    white-space: pre;
+    font: 13px/1.7 Consolas, monospace;
+    color: #c4b5fd;
+}
+
+.output hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+}
+
+.error {
+    color: #fca5a5;
+    background: #ef444410;
+    border: 1px solid #ef444440;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #8b5cf620;
+    border-top-color: #a78bfa;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* FOOTER */
+
+footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 34px;
+    flex-shrink: 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #343445;
+    border-radius: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+@media (max-width: 950px) {
+    .mode small { display: none; }
+    .mode { padding: 10px; }
+    .mode-icon { width: 27px; height: 27px; }
+}
+
+@media (max-width: 700px) {
+    body {
+        height: auto;
+        min-height: 100dvh;
+        overflow: auto;
+    }
+
+    header { padding: 0 15px; }
+    main { padding: 15px; }
+    .brand-subtitle { display: none; }
+    .engine { font-size: 10px; }
+    .modes { grid-template-columns: repeat(2, 1fr); }
+    .workspace { grid-template-columns: 1fr; }
+    .panel { height: 520px; }
+    .output { padding: 16px; }
+    footer { padding: 0 15px; }
+    kbd { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <div class="logo">&lt;/&gt;</div>
+        <div>
+            <div class="brand-name">CodeLens</div>
+            <div class="brand-subtitle">AI DEVELOPER WORKSPACE</div>
+        </div>
+    </div>
+
+    <div class="engine">
+        <span class="dot"></span>
+        Groq &nbsp; / &nbsp; GPT-OSS 20B
+    </div>
+</header>
+
+<main>
+
+    <div class="intro">
+        <h1>Code Intelligence</h1>
+        <p>Understand, improve and secure your code with AI.</p>
+    </div>
+
+    <div class="modes">
+
+        <button class="mode active" data-task="Explain">
+            <span class="mode-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14"/>
+                    <path d="M8 7h8M8 11h6"/>
+                </svg>
+            </span>
+            <span>
+                <strong>Explain</strong>
+                <small>Understand code</small>
+            </span>
+        </button>
+
+        <button class="mode" data-task="Debug">
+            <span class="mode-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <rect x="7" y="6" width="10" height="15" rx="5"/>
+                    <path d="m9 6-3-4m9 4 3-4M3 10h4m10 0h4M3 16h4m10 0h4M12 10v11"/>
+                </svg>
+            </span>
+            <span>
+                <strong>Debug</strong>
+                <small>Find and fix bugs</small>
+            </span>
+        </button>
+
+        <button class="mode" data-task="Optimize">
+            <span class="mode-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="m13 2-9 12h7l-1 8 10-12h-8z"/>
+                </svg>
+            </span>
+            <span>
+                <strong>Optimize</strong>
+                <small>Improve performance</small>
+            </span>
+        </button>
+
+        <button class="mode" data-task="Comment">
+            <span class="mode-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 4H3v14h5l4 4v-4h9z"/>
+                    <path d="M7 9h10M7 13h7"/>
+                </svg>
+            </span>
+            <span>
+                <strong>Document</strong>
+                <small>Generate comments</small>
+            </span>
+        </button>
+
+        <button class="mode" data-task="Security review">
+            <span class="mode-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8">
+                    <path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6z"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+            </span>
+            <span>
+                <strong>Security</strong>
+                <small>Review vulnerabilities</small>
+            </span>
+        </button>
+
+    </div>
+
+    <div class="workspace">
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span>&lt;/&gt;</span> Source Editor
+                </div>
+
+                <div class="tools">
+                    <button class="tool" id="sample">Example</button>
+                    <button class="tool" id="upload">Upload</button>
+                    <button class="tool" id="clear">Clear</button>
+                    <input type="file" id="file" hidden>
+                </div>
+            </div>
+
+            <div class="editor">
+                <div class="line-numbers" id="lines">1</div>
+
+                <textarea id="code"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocorrect="off"
+                    aria-label="Source code"
+                    placeholder="// Paste your source code here...&#10;&#10;// Python, JavaScript, Java, C++, SQL&#10;// HTML, Bash and more."></textarea>
+            </div>
+
+            <div class="panel-footer">
+                <div class="stats" id="stats">
+                    1 line · 0 characters
+                </div>
+
+                <button class="run" id="run">
+                    <span id="run-label">✦ Analyze code</span>
+                    <kbd>Ctrl + Enter</kbd>
+                </button>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span>✦</span> AI Analysis
+                </div>
+
+                <div class="tools">
+                    <button class="tool" id="copy">Copy</button>
+                    <button class="tool" id="download">Export</button>
+                </div>
+            </div>
+
+            <div class="output" id="answer" aria-live="polite">
+
+                <div class="empty">
+                    <div class="empty-icon">✧</div>
+                    <h3>Ready when you are</h3>
+                    <p>
+                        Paste your code, select an analysis mode
+                        and let AI do the heavy lifting.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="panel-footer">
+                <div class="status">
+                    <span class="dot" id="status-dot"></span>
+                    <span id="status">Ready</span>
+                </div>
+
+                <div class="stats" id="elapsed">
+                    Powered by Groq
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    <span>CodeLens v1.0</span>
+    <span>Code is sent to Groq for analysis</span>
+</footer>
+
+<script>
+
+const code = document.getElementById("code");
+const answer = document.getElementById("answer");
+const run = document.getElementById("run");
+const lines = document.getElementById("lines");
+const stats = document.getElementById("stats");
+const statusText = document.getElementById("status");
+const statusDot = document.getElementById("status-dot");
+const elapsed = document.getElementById("elapsed");
+const runLabel = document.getElementById("run-label");
+
+let selectedTask = "Explain";
+let rawAnswer = "";
+let busy = false;
+
+/* ANALYSIS MODES */
+
+document.querySelectorAll(".mode").forEach(button => {
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll(".mode").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        selectedTask = button.dataset.task;
+    });
+});
+
+/* EDITOR */
+
+function updateEditor() {
+    const count = code.value.split("\n").length;
+
+    lines.textContent = Array.from(
+        { length: count },
+        (_, i) => i + 1
+    ).join("\n");
+
+    stats.textContent =
+        `${count} ${count === 1 ? "line" : "lines"} · ` +
+        `${code.value.length.toLocaleString()} characters`;
+
+    lines.scrollTop = code.scrollTop;
+}
+
+code.addEventListener("input", updateEditor);
+
+code.addEventListener("scroll", () => {
+    lines.scrollTop = code.scrollTop;
+});
+
+code.addEventListener("keydown", event => {
+
+    if (event.key === "Tab") {
+        event.preventDefault();
+
+        const start = code.selectionStart;
+        const end = code.selectionEnd;
+
+        code.setRangeText("    ", start, end, "end");
+        updateEditor();
+    }
+});
+
+/* EXAMPLE CODE */
+
+document.getElementById("sample").onclick = () => {
+
+    code.value = `def calculate_average(numbers):
+    total = sum(numbers)
+    return total / len(numbers)
+
+values = []
+result = calculate_average(values)
+
+print("Average:", result)`;
+
+    updateEditor();
+    code.focus();
+};
+
+document.getElementById("clear").onclick = () => {
+    code.value = "";
+    updateEditor();
+    code.focus();
+};
+
+/* FILE UPLOAD */
+
+const fileInput = document.getElementById("file");
+
+document.getElementById("upload").onclick = () => {
+    fileInput.click();
+};
+
+fileInput.onchange = async () => {
+
+    const file = fileInput.files[0];
+
+    if (!file) return;
+
+    if (file.size > 120000) {
+        alert("Please select a smaller source code file.");
+        fileInput.value = "";
+        return;
+    }
+
+    try {
+        const content = await file.text();
+
+        if (content.length > 30000) {
+            alert("Source code must be under 30,000 characters.");
+            return;
+        }
+
+        code.value = content;
+        updateEditor();
+
+    } catch {
+        alert("Unable to read this file.");
+    } finally {
+        fileInput.value = "";
+    }
+};
+
+/* SAFE MARKDOWN RENDERER */
+
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function inlineMarkdown(text) {
+    const parts = text.split(/(`[^`\n]+`)/g);
+
+    return parts.map(part => {
+
+        if (part.startsWith("`") && part.endsWith("`")) {
+            return "<code>" +
+                escapeHTML(part.slice(1, -1)) +
+                "</code>";
+        }
+
+        return escapeHTML(part)
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+    }).join("");
+}
+
+function renderMarkdown(text) {
+
+    answer.replaceChildren();
+
+    const rows = text.replace(/\r\n/g, "\n").split("\n");
+
+    let inCode = false;
+    let language = "";
+    let buffer = [];
+    let list = null;
+
+    function appendCodeBlock() {
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-block";
+
+        const header = document.createElement("div");
+        header.className = "code-header";
+
+        const name = document.createElement("span");
+        name.textContent = language || "Code";
+
+        const copyButton = document.createElement("button");
+        copyButton.className = "tool";
+        copyButton.textContent = "Copy code";
+
+        const content = buffer.join("\n");
+
+        copyButton.onclick = () => {
+            copyText(content, copyButton);
+        };
+
+        const pre = document.createElement("pre");
+        pre.textContent = content;
+
+        header.append(name, copyButton);
+        wrapper.append(header, pre);
+        answer.append(wrapper);
+
+        buffer = [];
+    }
+
+    for (const row of rows) {
+
+        if (row.trim().startsWith("```")) {
+
+            list = null;
+
+            if (inCode) {
+                appendCodeBlock();
+                inCode = false;
+            } else {
+                inCode = true;
+                language = row.trim().slice(3).trim();
+                buffer = [];
+            }
+
+            continue;
+        }
+
+        if (inCode) {
+            buffer.push(row);
+            continue;
+        }
+
+        if (!row.trim()) {
+            list = null;
+            continue;
+        }
+
+        const heading = row.match(/^(#{1,6})\s+(.+)/);
+
+        if (heading) {
+            list = null;
+
+            const element = document.createElement(
+                "h" + Math.min(heading[1].length, 4)
+            );
+
+            element.innerHTML = inlineMarkdown(heading[2]);
+            answer.append(element);
+            continue;
+        }
+
+        if (/^\s*([-*_])\1{2,}\s*$/.test(row)) {
+            list = null;
+            answer.append(document.createElement("hr"));
+            continue;
+        }
+
+        const bullet = row.match(/^\s*[-*+]\s+(.+)/);
+        const ordered = row.match(/^\s*\d+\.\s+(.+)/);
+
+        if (bullet || ordered) {
+
+            const type = ordered ? "ol" : "ul";
+
+            if (!list || list.tagName.toLowerCase() !== type) {
+                list = document.createElement(type);
+                answer.append(list);
+            }
+
+            const item = document.createElement("li");
+            item.innerHTML = inlineMarkdown(
+                (bullet || ordered)[1]
+            );
+
+            list.append(item);
+            continue;
+        }
+
+        list = null;
+
+        const paragraph = document.createElement("p");
+        paragraph.innerHTML = inlineMarkdown(row);
+        answer.append(paragraph);
+    }
+
+    if (inCode) {
+        appendCodeBlock();
+    }
+
+    answer.scrollTop = 0;
+}
+
+/* COPY */
+
+async function copyText(text, button) {
+
+    if (!text) return;
+
+    try {
+        await navigator.clipboard.writeText(text);
+
+        const oldText = button.textContent;
+        button.textContent = "Copied!";
+
+        setTimeout(() => {
+            button.textContent = oldText;
+        }, 1500);
+
+    } catch {
+        alert("Clipboard access is unavailable.");
+    }
+}
+
+document.getElementById("copy").onclick = function () {
+    copyText(rawAnswer, this);
+};
+
+/* EXPORT */
+
+document.getElementById("download").onclick = () => {
+
+    if (!rawAnswer) return;
+
+    const blob = new Blob(
+        [rawAnswer],
+        { type: "text/markdown;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "CodeLens-Analysis.md";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+/* ERROR DISPLAY */
+
+function showError(message) {
+
+    answer.replaceChildren();
+
+    const error = document.createElement("div");
+    error.className = "error";
+    error.textContent = message;
+
+    answer.append(error);
+    answer.scrollTop = 0;
+}
+
+/* GROQ BACKEND INTEGRATION */
+
+async function analyze() {
+
+    if (busy) return;
+
+    if (!code.value.trim()) {
+        showError("Please enter some source code first.");
+        code.focus();
+        return;
+    }
+
+    if (code.value.length > 30000) {
+        showError("Code exceeds the 30,000 character limit.");
+        return;
+    }
+
+    busy = true;
+    run.disabled = true;
+    rawAnswer = "";
+
+    const task = selectedTask;
+    const start = performance.now();
+
+    runLabel.textContent = "Analyzing...";
+    statusText.textContent = "Processing";
+    statusDot.style.background = "#fbbf24";
+    elapsed.textContent = "Waiting for AI...";
+
+    answer.innerHTML = `
+        <div class="empty">
+            <div class="spinner"></div>
+            <h3>Analyzing your code</h3>
+            <p>Generating insights using Groq AI...</p>
+        </div>
+    `;
+
+    answer.scrollTop = 0;
+
+    try {
+
+        const response = await fetch("/analyze", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                code: code.value,
+                task: task
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Analysis request failed."
+            );
+        }
+
+        if (typeof data.answer !== "string" || !data.answer.trim()) {
+            throw new Error("The AI returned an empty response.");
+        }
+
+        rawAnswer = data.answer;
+
+        renderMarkdown(rawAnswer);
+
+        statusText.textContent = "Analysis complete";
+        statusDot.style.background = "#34d399";
+
+        const seconds =
+            ((performance.now() - start) / 1000).toFixed(1);
+
+        elapsed.textContent = `Completed in ${seconds}s`;
+
+    } catch (error) {
+
+        showError(error.message || "Unable to reach the backend.");
+
+        statusText.textContent = "Request failed";
+        statusDot.style.background = "#f87171";
+        elapsed.textContent = "Please try again";
+
+    } finally {
+
+        busy = false;
+        run.disabled = false;
+        runLabel.textContent = "✦ Analyze code";
+    }
+}
+
+run.addEventListener("click", analyze);
+
+document.addEventListener("keydown", event => {
+
+    if ((event.ctrlKey || event.metaKey) &&
+        event.key === "Enter") {
+
+        event.preventDefault();
+        analyze();
+    }
+});
+
+updateEditor();
+
+</script>
+
+</body>
+</html>
