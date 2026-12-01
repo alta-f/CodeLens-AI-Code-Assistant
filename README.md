@@ -36,7 +36,7 @@ documentation and security reviews.
 
 <div align="center">
 
-<img src="screenshots/dashboard.png" alt="CodeLens AI Developer Workspace" width="100%">
+<img src="dashboard.png" alt="CodeLens AI Developer Workspace" width="100%">
 
 *CodeLens — AI-powered source code analysis workspace*
 
